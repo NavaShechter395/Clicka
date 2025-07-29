@@ -1,9 +1,8 @@
  //eslint-disable-next-line react-hooks/exhaustive-deps
-import React, { useEffect, useState } from 'react';
+import React, {  useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import App from './App';
 import VendorsList from './MainMenu/Billing/Components/Vendor-management/VendorsList';
-// import VendorSummary from './MainMenu/Billing/Components/Vendor-management/VendorSummary';
 import { LeadAndCustomerRouting } from './MainMenu/LeadAndCustomer/Components/LeadAndCustomerRouting';
 import { Vendor } from 'shared-types';
 import { VendorForm } from './MainMenu/Billing/Components/Vendor-management/VendorForm';
@@ -11,7 +10,6 @@ import { CreateExpenseForm } from './MainMenu/Billing/Components/expenseManageme
 import { BillingRouting } from './MainMenu/Billing/Components/BillingRouting';
 import MainLayout from './layout/MainLayout';
 import { ExpenseList } from './MainMenu/Billing/Components/expenseManagementSystem/expenseList';
-// import { ExpenseDetails } from './MainMenu/Billing/Components/expenseManagementSystem/expenseDetails';
 import PaymentForm from './MainMenu/Billing/Components/invoice-generation-engine/PaymentForm';
 import { WorkspaceMap } from './MainMenu/Workspace/Components/workspaceMap';
 import { BookingCalendar } from './MainMenu/Workspace/Components/bookingCalendar';
@@ -22,15 +20,13 @@ import { UserTable } from './MainMenu/CoreAndIntegration/Components/User/ShowAll
 import { RoomReservations } from './MainMenu/Workspace/Components/RoomReservations';
 import { EmailTemplateTable } from "./MainMenu/CoreAndIntegration/Components/EmailTemplate/ShowAllEmailTemplates";
 import { SendEmail } from './MainMenu/CoreAndIntegration/Components/SendEmail/SendEmail';
-// import EmailConfirmationPage from './MainMenu/LeadAndCustomer/Components/Leads/EmailConfirmationPage';
 import AuditLogTable from './MainMenu/CoreAndIntegration/Components/User/AuditLogTable';
-// import { ExpensesPage } from './MainMenu/Billing/Components/expenseManagementSystem/ExpensesPage';
 import PricingHomePage from './MainMenu/Billing/Components/Pricing/PricingHomePage';
 import PricingSectionPage from './MainMenu/Billing/Components/Pricing/PricingSectionPage';
 import { InvoiceManagement } from './MainMenu/Billing/Components/invoice-generation-engine/InvoiceManagement';
 import PettyCashPage from './MainMenu/Billing/Components/expenseManagementSystem/PettyCashPage';
 import { LeadAndCustomer } from './MainMenu/LeadAndCustomer/Components/leadAndCustomer';
-import { CustomerChange } from './MainMenu/Workspace/Components/customerChange';
+// import { CustomerChange } from './MainMenu/Workspace/Components/customerChange';
 export const Routing = () => {
     const [vendors, setVendors] = useState<Vendor[]>([]);
   return (
@@ -66,7 +62,7 @@ export const Routing = () => {
         <Route path="/managementWorkspace" element={<ManagementWorkspace />} />
         <Route path="/billing/invoiceManagement" element={< InvoiceManagement />} />
         <Route path="/petty-cash" element={<PettyCashPage />} />
-        <Route path="/ccc" element={<CustomerChange/>} />
+        {/* <Route path="/ccc" element={<CustomerChange/>} /> */}
 
       </Route>
     </Routes>
