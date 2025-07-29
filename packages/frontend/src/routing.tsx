@@ -1,4 +1,4 @@
-
+ //eslint-disable-next-line react-hooks/exhaustive-deps
 import React, { useEffect, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import App from './App';
@@ -30,6 +30,7 @@ import PricingSectionPage from './MainMenu/Billing/Components/Pricing/PricingSec
 import { InvoiceManagement } from './MainMenu/Billing/Components/invoice-generation-engine/InvoiceManagement';
 import PettyCashPage from './MainMenu/Billing/Components/expenseManagementSystem/PettyCashPage';
 import { LeadAndCustomer } from './MainMenu/LeadAndCustomer/Components/leadAndCustomer';
+import { CustomerChange } from './MainMenu/Workspace/Components/customerChange';
 export const Routing = () => {
     const [vendors, setVendors] = useState<Vendor[]>([]);
   return (
@@ -65,6 +66,7 @@ export const Routing = () => {
         <Route path="/managementWorkspace" element={<ManagementWorkspace />} />
         <Route path="/billing/invoiceManagement" element={< InvoiceManagement />} />
         <Route path="/petty-cash" element={<PettyCashPage />} />
+        <Route path="/ccc" element={<CustomerChange/>} />
 
       </Route>
     </Routes>

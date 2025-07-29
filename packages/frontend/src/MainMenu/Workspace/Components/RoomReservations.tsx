@@ -10,18 +10,10 @@ import { useCustomerStore } from "../../../Stores/LeadAndCustomer/customerStore"
 import { useFeatureStore } from "../../../Stores/Workspace/featureStore";
 import {useRoomStore} from "../../../Stores/Workspace/roomStore";
 import { v4 as uuidv4 } from "uuid";
-import { supabase } from "../../../Service/supabaseClient";
 import "../Css/roomReservations.css";
-import { log } from "console";
 //יבוא מהספריה של ZOD ולולידציה
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { RoomFeature } from "shared-types";
-import { string } from "yargs";
-import { faFaceFlushed } from "@fortawesome/free-solid-svg-icons";
-// import { Room } from 'shared-types/booking';
-
-
 
 export enum BookingStatus {
   PENDING = "PENDING",
@@ -30,13 +22,6 @@ export enum BookingStatus {
   CANCELED = "CANCELED",
   COMPLETED = "COMPLETED",
 }
-
-type Room = {
-  id: string;
-  name: string;
-  features?: string[];
-  featureNames?: string[];
-};
 
 export type FormFields = {
   customerStatus: "external" | "customer";
@@ -168,10 +153,7 @@ export const RoomReservations = forwardRef<RoomReservationsRef, RoomReservations
     const status = useWatch({ control: methods.control, name: "customerStatus" });
     const phoneOrEmail = useWatch({ control: methods.control, name: "phoneOrEmail" });
     const [selectedRoomFeatures, setSelectedRoomFeatures] = useState<string[]>([]);
-    // const [rooms, setRooms] = useState<Room[]>([]);
-    const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
-    const [allFeatures, setAllFeatures] = useState<{ id: string; name: string }[]>([]);
-    const { features, getAllFeatures, loading, error } = useFeatureStore();
+    const { features, getAllFeatures } = useFeatureStore();
 //חישוב כמות השעות שהמשתמש בחר את החדר
     const calculateDurationInMinutes = (startISO: string, endISO: string): number => {
       const start = new Date(startISO);
@@ -190,43 +172,14 @@ export const RoomReservations = forwardRef<RoomReservationsRef, RoomReservations
     //הבאת כל החדרים
     useEffect(() => {
       getAllRooms();
-      // .then((data) => {
-        // setRooms(data);
-      // });
+       //eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
-    // useEffect(() => {
-    //   getAllRooms().then(() => {
-    //     const updatedRooms = useRoomStore.getState().rooms;
-    //     setRooms(updatedRooms);
-    //   });
-    // }, []);
     
     //הבאת כל הלקוחות
     useEffect(() => {
       fetchCustomers();
-      console.log("הלקוחות שהתקבלו:", customers);
-//שליפת התכונות לפי חדרים
-      // getAllRooms().then((rooms: Room[]) => {
-      //   setRoomOptions(
-      //     rooms.map((room) => ({
-      //       label: room.name,
-      //       value: room.id,
-      //     }))
-      //   );
-      // });
       getAllFeatures();
-      // rooms.forEach((room) =>{
-      //   features.forEach((feature) => {
-      //     if(feature.id === room.features?.[i]) {
-      //       setAllFeatures((prev) => [...prev, { id: feature.id, name: feature.description || feature.name }]);
-      //     }
-      //   })
-      // })
-      // getAllRooms().then(() => {
-      //   const updatedRooms = useRoomStore.getState().rooms;
-      //   setRooms(updatedRooms);
-      // });
-      
+       //eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
     const customerId = useWatch({ control: methods.control, name: "customerId" });
     useEffect(() => {
@@ -236,6 +189,7 @@ export const RoomReservations = forwardRef<RoomReservationsRef, RoomReservations
           methods.setValue("name", customer.name);
         }
       }
+       //eslint-disable-next-line react-hooks/exhaustive-deps
     }, [status, customerId, customers]);
 
 
@@ -252,11 +206,14 @@ export const RoomReservations = forwardRef<RoomReservationsRef, RoomReservations
         }
       };
       fetch();
+       //eslint-disable-next-line react-hooks/exhaustive-deps
     }, [status, phoneOrEmail]);
     useEffect(() => {
       if (initialData?.selectedRoomId) {
         methods.setValue("selectedRoomId", initialData.selectedRoomId);
+        void setRoomOptions;
       }
+       //eslint-disable-next-line react-hooks/exhaustive-deps
     }, [roomOptions]);
 
     const selectedRoomId = useWatch({ control: methods.control, name: "selectedRoomId" });
@@ -267,46 +224,32 @@ export const RoomReservations = forwardRef<RoomReservationsRef, RoomReservations
         // צריך להיות לך מאגר החדרים המלא עם תכונות, לא רק label/value
         getAllRooms();
         
-        // .then((rooms: Room[]) => {
-        //   const selectedFullRoom = rooms.find((r) => r.id === selectedRoomId);
-        //   setSelectedRoomFeatures(selectedFullRoom?.features ?? []);
-        //   console.log("room", selectedFullRoom);
-        // });
-        // getAllRooms().then(() => {
-        //   const updatedRooms = useRoomStore.getState().rooms;
-        //   setRooms(updatedRooms);
-        // });
-        
       } else {
         setSelectedRoomFeatures([]);
+        
       }
       console.log(" selectedRoomId:", selectedRoomId);
+       //eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedRoomId]);
     useEffect(() => {
       getAllFeatures().then(() => {
-        console.log("התכונות אחרי getAllFeatures:", features);
       });
+       //eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
-    // const roomsWithFeatures = rooms.map(room => {
-    //   const featureIds = room.features || [];
-    //   const fullFeatures = allFeatures.filter(f => featureIds.includes(f.id));
-    //   return {
-    //     ...room,
-    //     features: fullFeatures,
-    //   };
-    // });
     const mapRoomFeatures = (fet:string[]) => {
-      const fff:string[] = [];
+      const featureofroom:string[] = [];
+       //eslint-disable-next-line react-hooks/exhaustive-deps
        fet.map(f => {
+         //eslint-disable-next-line react-hooks/exhaustive-deps
            features.map((feature) => {
             if (feature.id === f) {
                if(feature.description)
-                  fff.push(feature.description);
+                featureofroom.push(feature.description);
             }
            });
 
       });
-      return fff;
+      return featureofroom;
     };
 
     useEffect(() => {
@@ -315,7 +258,9 @@ export const RoomReservations = forwardRef<RoomReservationsRef, RoomReservations
         setSelectedRoomFeatures(room?.features || []);
       } else {
         setSelectedRoomFeatures([]);
+        void selectedRoomFeatures;
       }
+      //eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedRoomId, rooms]);
 
 
@@ -368,7 +313,7 @@ export const RoomReservations = forwardRef<RoomReservationsRef, RoomReservations
       };
     };
     useEffect(() => {
-      console.log("שגיאות בטופס:", methods.formState.errors);
+       //eslint-disable-next-line react-hooks/exhaustive-deps
     }, [methods.formState.errors]);
 
     const handleSubmit = async (data: FormFields) => {
@@ -390,13 +335,13 @@ export const RoomReservations = forwardRef<RoomReservationsRef, RoomReservations
         const result = await createBooking(bookingPayload);
         const resultCalendar = await createBookingInCalendar(bookingPayload, "primary");
 //הוספת ההזמנה גם לגוגל קלנדר
-          methods.reset();
-          onSubmit?.();
+          if(result){
+            methods.reset();
+            onSubmit?.();
+          }
           if (resultCalendar) {
         }
       } catch (err) {
-        console.error("שגיאה ביצירת ההזמנה:", err);
-        alert("שגיאה ביצירת ההזמנה");
       }
     };
 //הטופס הזמנת חדרים

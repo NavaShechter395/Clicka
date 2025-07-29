@@ -1,4 +1,5 @@
 // ייבוא axios והטיפוס AxiosError
+ //eslint-disable-next-line react-hooks/exhaustive-deps
 import axios, { AxiosError } from 'axios';
 
 // ייבוא של כל הטיפוסים הדרושים לצורך ניהול תמחורים

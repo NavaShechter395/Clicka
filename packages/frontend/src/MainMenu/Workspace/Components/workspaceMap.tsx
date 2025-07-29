@@ -76,6 +76,7 @@ export const WorkspaceMap = () => {
         updateSize();
         window.addEventListener("resize", updateSize);
         return () => window.removeEventListener("resize", updateSize);
+         //eslint-disable-next-line react-hooks/exhaustive-deps
     }, [getAllWorkspace])
     useEffect(() => {
         getAllWorkspace();
@@ -211,17 +212,6 @@ export const WorkspaceMap = () => {
         return room.status;
     };
 
-    // const getPanBounds = () => {
-    //     const scaledWidth = mapDimensions.width * scale * zoom;
-    //     const scaledHeight = mapDimensions.height * scale * zoom;
-
-    //     return {
-    //         minX: containerSize.width - scaledWidth,
-    //         maxX: 0,
-    //         minY: containerSize.height - scaledHeight,
-    //         maxY: 0
-    //     };
-    // };
 
     const applyPan = (newPan: { x: number; y: number }) => {
         const scaledWidth = mapDimensions.width * 1 * zoom;

@@ -1,5 +1,6 @@
 import {create} from "zustand";
 import axios from "axios";
+ //eslint-disable-next-line react-hooks/exhaustive-deps
 import {ID, Room} from "shared-types";
 interface RoomState {
   rooms: Room[];
