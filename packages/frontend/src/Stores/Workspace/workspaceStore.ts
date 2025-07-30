@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import axiosInstance from "../../Service/Axios";
 import { ID, Space, SpaceStatus } from "shared-types";
-//הצהרות
+
 interface WorkSpaceState {
     workSpaces: Space[];
     maps: any[];
@@ -48,6 +48,7 @@ export const useWorkSpaceStore = create<WorkSpaceState>((set, get) => ({
             console.error('Error updating workspace:', error);
         }
     },
+
     //add space
     createWorkspace: async (workspace) => {
         try {
@@ -74,10 +75,14 @@ export const useWorkSpaceStore = create<WorkSpaceState>((set, get) => ({
         try {
             const formattedDate = date.toISOString().split('T')[0];
             console.log('Sending date to API:', formattedDate);
+
             const response = await axiosInstance.get<Space[]>(`/space/getHistory/${formattedDate}`);
             const serverData = response.data;
+
             const { workSpaces: localData } = get();
+
             const mergedData: Space[] = [...serverData];
+
             localData.forEach(localItem => {
                 const exists = serverData.some(serverItem => serverItem.id === localItem.id);
                 if (!exists) {
@@ -96,15 +101,16 @@ export const useWorkSpaceStore = create<WorkSpaceState>((set, get) => ({
             set({ workSpaces: [] });
         }
     },
+
     // get all workspace maps
     getAllWorkspaceMap: async () => {
         try {
-            const response = await axiosInstance.get("http://localhost:3001/api/map/all");
+            const response = await axiosInstance.get(`/map/all`);
             set({ maps: response.data });  // שים את המפות בסטור
             return response.data; // החזר את המערך
         } catch (error) {
             console.error("Error fetching workspace maps:", error);
-            return []; // במקרה של שגיאה החזר מערך ריק
+            return [];
         }
     },
 }));

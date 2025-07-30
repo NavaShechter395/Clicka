@@ -18,14 +18,15 @@ export enum ContractStatus {
   SIGNED = 'SIGNED',
   ACTIVE = 'ACTIVE',
   EXPIRED = 'EXPIRED',
-  TERMINATED = 'TERMINATED'
+  TERMINATED = 'TERMINATED',
+  RENEWED = 'RENEWED'
 }
 
 // Workspace type enum
 export enum WorkspaceType {
-  PRIVATE_ROOM1 = 'PRIVATE_ROOM',
-  PRIVATE_ROOM2 = 'PRIVATE_ROOM',
-  PRIVATE_ROOM3 = 'PRIVATE_ROOM',
+  PRIVATE_ROOM1 = 'PRIVATE_ROOM1',
+  PRIVATE_ROOM2 = 'PRIVATE_ROOM2',
+  PRIVATE_ROOM3 = 'PRIVATE_ROOM3',
   DESK_IN_ROOM = 'DESK_IN_ROOM',
   OPEN_SPACE = 'OPEN_SPACE',
   KLIKAH_CARD = 'KLIKAH_CARD',
@@ -89,7 +90,7 @@ export interface Contract {
   startDate?: DateISO;
   endDate?: DateISO;
   terms?: ContractTerms;
-  documents: FileReference[]; // כאן ישמרו כל טפסי החוזה 
+  documents: ID[]; // כאן ישמרו כל טפסי החוזה 
   signedBy?: string;
   witnessedBy?: string;
   createdAt: DateISO;
@@ -109,6 +110,8 @@ export interface CustomerPaymentMethod {
   createdAt: DateISO;
   updatedAt: DateISO;
 }
+
+
 
 // Customer model
 export interface Customer {
@@ -134,6 +137,7 @@ export interface Customer {
   createdAt: DateISO;
   updatedAt: DateISO;
 }
+
 
 // Create customer request
 
@@ -250,4 +254,3 @@ export interface StatusChangeRequest {
   notes?: string;
   notifyCustomer: boolean;
 }
-

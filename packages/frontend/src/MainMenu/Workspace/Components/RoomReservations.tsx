@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState, useImperativeHandle, forwardRef } from "react";
 import { useForm, FormProvider, useWatch } from "react-hook-form";
 //יבוא מהעיצובים הכללים 
@@ -14,6 +15,7 @@ import "../Css/roomReservations.css";
 //יבוא מהספריה של ZOD ולולידציה
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useNavigate } from "react-router-dom";
 
 export enum BookingStatus {
   PENDING = "PENDING",
@@ -66,6 +68,7 @@ const isTodayAndStartTimeInPast = (startDate: string, startTime: string) => {
   selectedTime.setHours(hours, minutes, 0, 0);
   return selectedTime < now;
 };
+
 //ולידציה שיהיה אפשר לקחת את החדר רק לכמות שעות עגולות לא רבעים ולא חצאים
 const isFullHourDifference = (startTime: string, endTime: string) => {
   const [startHour, startMinute] = startTime.split(":").map(Number);
@@ -153,7 +156,9 @@ export const RoomReservations = forwardRef<RoomReservationsRef, RoomReservations
     const status = useWatch({ control: methods.control, name: "customerStatus" });
     const phoneOrEmail = useWatch({ control: methods.control, name: "phoneOrEmail" });
     const [selectedRoomFeatures, setSelectedRoomFeatures] = useState<string[]>([]);
-    const { features, getAllFeatures } = useFeatureStore();
+    const {  getAllFeatures } = useFeatureStore();
+      const navigate = useNavigate();
+
 //חישוב כמות השעות שהמשתמש בחר את החדר
     const calculateDurationInMinutes = (startISO: string, endISO: string): number => {
       const start = new Date(startISO);
@@ -239,16 +244,16 @@ export const RoomReservations = forwardRef<RoomReservationsRef, RoomReservations
     const mapRoomFeatures = (fet:string[]) => {
       const featureofroom:string[] = [];
        //eslint-disable-next-line react-hooks/exhaustive-deps
-       fet.map(f => {
-         //eslint-disable-next-line react-hooks/exhaustive-deps
-           features.map((feature) => {
-            if (feature.id === f) {
-               if(feature.description)
-                featureofroom.push(feature.description);
-            }
-           });
+      //  fet.map(f => {
+      //    //eslint-disable-next-line react-hooks/exhaustive-deps
+      //      features.map((feature) => {
+      //       if (feature.id === f) {
+      //          if(feature.description)
+      //           featureofroom.push(feature.description);
+      //       }
+      //      });
 
-      });
+      // });
       return featureofroom;
     };
 
@@ -436,6 +441,12 @@ export const RoomReservations = forwardRef<RoomReservationsRef, RoomReservations
 
               <div className="form-actions">
                 <Button type="submit">שלח</Button>
+                      <Button
+        className="mt-4 w-full bg-gray-600 text-white py-2 px-4 rounded hover:bg-gray-700"
+        onClick={() => {navigate(-1);}}
+      >
+        סגור
+      </Button>
               </div>
             </form>
           </FormProvider>
