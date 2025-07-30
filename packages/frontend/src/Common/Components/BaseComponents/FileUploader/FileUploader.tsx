@@ -711,8 +711,4 @@ const FileUploader: React.FC<FileUploaderProps> = ({
   );
 };
 
-<<<<<<< HEAD
 export default FileUploader;
-=======
-export default FileUploader;
->>>>>>> origin

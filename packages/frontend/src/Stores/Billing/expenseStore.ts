@@ -74,7 +74,6 @@ interface ExpenseState {
   // פעולות CRUD
   fetchExpenses: () => Promise<void>; // שליפת כל ההוצאות
   fetchPettyCashExpenses: () => Promise<void>; // שליפת הוצאות קופה קטנה
-  fetchPettyCashExpenses: () => Promise<void>; // שליפת הוצאות קופה קטנה
   fetchExpenseDetails: (expenseId: ID) => Promise<void>; // שליפת פרטי הוצאה ספציפית
   createExpense: (expenseData: Expense) => Promise<Expense | null>; // יצירת הוצאה חדשה
   updateExpense: (expenseId: ID, updatedExpenseData: Expense) => Promise<Expense | null>; // עדכון הוצאה קיימת
@@ -85,17 +84,6 @@ interface ExpenseState {
   // ניהול טופס
   handleFieldChange: (field: keyof Expense, value: any) => void; // עדכון שדה בטופס
   resetForm: () => void; // איפוס טופס
-  // חישובי קופה קטנה
-  getPettyCashSummary: () => {
-    totalIncome: number;
-    totalExpenses: number;
-    balance: number;
-    incomeCount: number;
-    expenseCount: number;
-  };
-  getExpensesBySourceType: (sourceType: 'vendor' | 'store') => Expense[];
-  getExpensesByPurchaser: (purchaserName: string) => Expense[];
-}
   // חישובי קופה קטנה
   getPettyCashSummary: () => {
     totalIncome: number;
