@@ -16,19 +16,14 @@ function logUserActivity(userId: string, action: string) {
 //יצירת חדר
 export class RoomService {
 async  createRoomRequest(room: RoomModel): Promise<RoomModel | null> {
-        console.log('📦 Inserting room:', room.toDatabaseFormat());
         const { data, error } = await supabase
           .from('room')
           .insert([room.toDatabaseFormat()])
           .select()
           .single();
-    
-    
        if (error) {
-      console.log('❌ Supabase Insert Error:', error); // ✅ הוספתי הדפסה מפורטת
     throw new Error(`Failed to create booking: ${error.message}`);
       }
-    
         const createdroom =   RoomModel.fromDatabaseFormat(data);
         logUserActivity(room.id ?? room.name, 'book created');
         return createdroom;

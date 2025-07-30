@@ -11,7 +11,7 @@ import { BillingRouting } from './MainMenu/Billing/Components/BillingRouting';
 import MainLayout from './layout/MainLayout';
 import { ExpenseList } from './MainMenu/Billing/Components/expenseManagementSystem/expenseList';
 import PaymentForm from './MainMenu/Billing/Components/invoice-generation-engine/PaymentForm';
-import { WorkspaceMap } from './MainMenu/Workspace/Components/workspaceMap';
+// import { WorkspaceMap } from './MainMenu/Workspace/Components/workspaceMap';
 import { BookingCalendar } from './MainMenu/Workspace/Components/bookingCalendar';
 import { ManagementWorkspace } from './MainMenu/Workspace/Components/managementWorkspace';
 import { AssignmentForm } from './MainMenu/Workspace/Components/assignmentForm';
@@ -26,9 +26,10 @@ import PricingSectionPage from './MainMenu/Billing/Components/Pricing/PricingSec
 import { InvoiceManagement } from './MainMenu/Billing/Components/invoice-generation-engine/InvoiceManagement';
 import PettyCashPage from './MainMenu/Billing/Components/expenseManagementSystem/PettyCashPage';
 import { LeadAndCustomer } from './MainMenu/LeadAndCustomer/Components/leadAndCustomer';
-// import { CustomerChange } from './MainMenu/Workspace/Components/customerChange';
+import { CustomerChange } from './MainMenu/Workspace/Components/customerChange';
 export const Routing = () => {
     const [vendors, setVendors] = useState<Vendor[]>([]);
+    
   return (
     <Routes>
       <Route element={<MainLayout />}>
@@ -39,7 +40,7 @@ export const Routing = () => {
         <Route path="expenses" element={<ExpenseList />} />
         <Route path="expenses/expense-form" element={<CreateExpenseForm />} />
         <Route path="expenses/expense-form/:id" element={<CreateExpenseForm />} />
-        <Route path="/workspaceMap" element={<WorkspaceMap />} />
+        {/* <Route path="/workspaceMap" element={<WorkspaceMap />} /> */}
         <Route path="leadAndCustomer/*" element={<LeadAndCustomerRouting />} />
         <Route path="assignmentForm" element={<AssignmentForm />} />
         <Route path="bookingCalendar" element={<BookingCalendar roomId={""} roomName={""} />} />
@@ -47,7 +48,6 @@ export const Routing = () => {
         <Route path="vendor" element={<VendorsList vendors={vendors} setVendors={setVendors} />} />
         <Route path="vendors/new" element={<VendorForm vendors={vendors} setVendors={setVendors} />} />
         <Route path="vendors/:id/edit" element={<VendorForm vendors={vendors} setVendors={setVendors} />} />
-        {/* <Route path="vendors/:id" element={<VendorSummary vendors={vendors} setVendors={setVendors} />} /> */}
         <Route path="expense-form" element={<CreateExpenseForm />} />
         <Route path="billing/*" element={<Billing />} />
         <Route path="users" element={< UserTable />} />
@@ -62,7 +62,7 @@ export const Routing = () => {
         <Route path="/managementWorkspace" element={<ManagementWorkspace />} />
         <Route path="/billing/invoiceManagement" element={< InvoiceManagement />} />
         <Route path="/petty-cash" element={<PettyCashPage />} />
-        {/* <Route path="/ccc" element={<CustomerChange/>} /> */}
+        <Route path="/ccc" element={<CustomerChange/>} />
 
       </Route>
     </Routes>

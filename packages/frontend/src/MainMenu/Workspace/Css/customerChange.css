@@ -1,0 +1,17 @@
+html{
+    direction: rtl;
+    text-align: center;
+}
+.button-group {
+    display: flex;
+    justify-content: center;
+    gap: 1rem; /* רווח בין כפתורים */
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+  
+  .button-group button {
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+  }
+  

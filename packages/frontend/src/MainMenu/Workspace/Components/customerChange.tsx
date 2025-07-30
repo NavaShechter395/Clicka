@@ -1,158 +1,235 @@
 
-// import React, { useState ,useEffect} from 'react';
-// import { Button } from '../../../Common/Components/BaseComponents/Button';
-// import {useAssignmentStore} from '../../../Stores/Workspace/assigmentStore'
+import React, { useEffect, useState } from 'react';
+import { Button } from '../../../Common/Components/BaseComponents/Button';
+import { useWorkSpaceStore } from '../../../Stores/Workspace/workspaceStore';
+import { Space } from 'shared-types';
+import { SpaceStatus } from 'shared-types';
+import { useAssignmentStore } from '../../../Stores/Workspace/assigmentStore';
+import "../Css/customerChange.css";
+import { useLocation } from 'react-router-dom';
 
+export enum AssignmentStatus {
+    ACTIVE = "ACTIVE",
+    ENDED = "ENDED",
+    SUSPENDED = "SUSPENDED",
+    INACTIVE = "INACTIVE"
+}
 
-// export const CustomerChange = () => {
+export const CustomerChange = () => {
+    const [step, setStep] = useState<'question' | 'options' | 'selectRoom'>('question');
+    const [mode, setMode] = useState<'swap' | 'move' | null>(null);
+    const [selectedRoomId, setSelectedRoomId] = useState<string>('');
+    const [spaces, setSpaces] = useState<Space[]>([]);
+    const [message, setMessage] = useState<string | null>(null);
+    const [messageType, setMessageType] = useState<'success' | 'error' | null>(null);
+    const [fromDate, setFromDate] = useState<string>('');
+    const [toDate, setToDate] = useState<string>('');
+    const { getAllSpaces, assignments } = useAssignmentStore();
+    const { getAllWorkspace, updateWorkspace, deleteWorkspace, createWorkspace, workSpaces } = useWorkSpaceStore();
 
-//   const [step, setStep] = useState<'question' | 'options' | 'selectRoom'>('question');
-//   const [mode, setMode] = useState<'swap' | 'move' | null>(null);
-//   const [selectedRoomId, setSelectedRoomId] = useState<string>('');
-//   const [spaces, setSpaces] = useState<any[]>([]);
-//   const {getAllSpaces}=useAssignmentStore();
+    useEffect(() => {
+        if (step === 'selectRoom') {
+            getAllWorkspace().then(() => {
+                getAllSpaces();
+                setSpaces(workSpaces.filter((s) => s));
+            });
+        }
+    }, [step, getAllWorkspace, workSpaces]);
+    const filteredSpaces = (() => {
+        if (mode === 'swap') {
+            return spaces.filter(
+                (s) => s.status === SpaceStatus.OCCUPIED && !!s.currentCustomerId
+            );
+        }
 
-//   const handleNext = () => setStep('options');
+        if (mode === 'move') {
+            const start = fromDate ? new Date(fromDate) : null;
+            const end = toDate ? new Date(toDate) : null;
+            if (!start || !end) return [];
 
-//   const handleSelectMode = (selectedMode: 'swap' | 'move') => {
-//     setMode(selectedMode);
-//     setStep('selectRoom');
-//     setSelectedRoomId('');
-//   };
+            return spaces.filter((space) => {
+                // סינון לפי סטטוס החלל
+                if (space.status !== SpaceStatus.AVAILABLE) return false;
 
-//   const handleConfirm  = async ()=> {
-//     if (!selectedRoomId || !occupiedRoom?.id) return;
-//     if (mode === 'swap') {
-//             // החלפה בין שני לקוחות
-//             try {
-//               const selectedRoom = rooms.find(r => r.id === selectedRoomId);
-//               if (!selectedRoom?.currentCustomerId || !occupiedRoom.currentCustomerId) return;
-        
-//               // 1. נעדכן את החדר הנבחר שיקבל את הלקוח הנוכחי
-//               await updateRoom(selectedRoomId, {
-//                 currentCustomerId: occupiedRoom.currentCustomerId,
-//                 status: 'OCCUPIED',
-//               });
-        
-//               // 2. נעדכן את החדר המקורי שיקבל את הלקוח שהיה בחדר החדש
-//               await updateRoom(occupiedRoom.id, {
-//                 currentCustomerId: selectedRoom.currentCustomerId,
-//                 status: 'OCCUPIED',
-//               });
-        
-//               onClose(); // סגירת הדיאלוג אחרי הצלחה
-//             } catch (error) {
-//               console.error('שגיאה בהחלפה:', error);
-//             }   
-//     } else if (mode === 'move') {
-//         try {
-//             // 1. מחיקת ההקצאה הנוכחית
-//             await updateRoom(occupiedRoom.id, {
-//               currentCustomerId: null,
-//               status: 'AVAILABLE',
-//             });
-      
-//             // 2. הקצאת חדר חדש
-//             await updateRoom(selectedRoomId, {
-//               currentCustomerId: occupiedRoom.currentCustomerId,
-//               status: 'OCCUPIED',
-//             });
-      
-//             onClose();
-//           } catch (error) {
-//             console.error('שגיאה בהעברה:', error);
-//           }
-//         }
-//     }
-//   };
+                // סינון הקצאות של אותו חלל בלבד
+                const spaceAssignments = assignments.filter(
+                    (a) => a.workspaceId === space.id && a.status === AssignmentStatus.ACTIVE
+                );
 
-//   const handleCancel = () => {
-//     setStep('question');
-//     setMode(null);
-//     setSelectedRoomId('');
-//   };
-// //שליפת כל החללים
-//   useEffect(() => {
-//     if (step === 'selectRoom') {
-//       const fetchSpaces = async () => {
-//         try {
-//           const allSpaces = await getAllSpaces();
-//           setSpaces(allSpaces);
-//         } catch (error) {
-//           console.error('שגיאה בעת שליפת חללים:', error);
-//         }
-//       };
-//       fetchSpaces();
-//     }
-//        //eslint-disable-next-line react-hooks/exhaustive-deps
-//   }, [step]);
-//   //סינון לפי מצב החלל
-//   const filteredSpaces = mode === 'swap'
-//     ? spaces.filter((s) => s.status === 'OCCUPIED')
-//     : spaces.filter((s) => s.status === 'AVAILABLE');
-// //הכותרת-מתאימה למצב החלל שנבחר
-//   const titleText =
-//     mode === 'swap'
-//       ? 'בחר חלל תפוס שמוכן להחלפה:'
-//       : 'בחר חלל זמין להקצאה:';
+                // בדיקת חפיפה בטווח התאריכים
+                const hasConflict = spaceAssignments.some((assignment) => {
+                    const assignedStart = new Date(assignment.assignedDate);
+                    const assignedEnd = assignment.unassignedDate
+                        ? new Date(assignment.unassignedDate)
+                        : null;
 
+                    return (
+                        (!assignedEnd || assignedEnd >= start) &&
+                        assignedStart <= end
+                    );
+                });
 
-//   return (
-//     <div className="p-4 rounded-md border border-gray-300 bg-white max-w-xl mx-auto">
-//       {step === 'question' && (
-//         <>
-//           <p className="text-lg font-semibold mb-4">
-//             החלל תפוס, אי אפשר להקצות אותו ללקוח נוסף.
-//             <br />
-//             האם אתה רוצה להעביר את הלקוח לחלל חדש?
-//           </p>
-//           <div className="flex justify-end gap-2">
-//             <Button onClick={handleNext}>כן</Button>
-//           </div>
-//         </>
-//       )}
+                return !hasConflict;
+            });
+        }
 
-//       {step === 'options' && (
-//         <>
-//           <p className="text-md font-semibold mb-2">בחר פעולה:</p>
-//           <div className="flex gap-4 mb-4">
-//             <Button onClick={() => handleSelectMode('swap')}>החלף עם לקוח אחר</Button>
-//             <Button onClick={() => handleSelectMode('move')}>הקצה חלל חדש פנוי</Button>
-//           </div>
-//           <Button variant="secondary" onClick={handleCancel}>
-//             ביטול
-//           </Button>
-//         </>
-//       )}
+        return [];
+    })();
 
-//       {step === 'selectRoom' && (
-//         <>
-//           <p className="text-md font-semibold mb-2">{titleText}</p>
-//           <p className="text-md font-semibold mb-2">
-//             בחר חלל {mode === 'swap' ? 'לתחלופה' : 'לפינוי'}:
-//           </p>
-//           <select
-//             value={selectedRoomId}
-//             onChange={(e) => setSelectedRoomId(e.target.value)}
-//             className="w-full p-2 border border-gray-300 rounded mb-4"
-//           >
-//             <option value="">בחר חלל</option>
-//              {filteredSpaces.map((space) => (
-//               <option key={space.id} value={space.id}>
-//                 {space.name || `חלל ${space.id}`}
-//               </option>
-//             ))}
-//           </select>
-//           <div className="flex justify-end gap-2 mt-4">
-//             <Button variant="secondary" onClick={handleCancel}>
-//               ביטול
-//             </Button>
-//             <Button disabled={!selectedRoomId} onClick={handleConfirm}>
-//               אישור
-//             </Button>
-//           </div>
-//         </>
-//       )}
-//     </div>
-//   );
-// };
+    const titleText = mode === 'swap'
+        ? 'בחר חלל תפוס שמוכן להחלפה:'
+        : 'בחר חלל זמין להקצאה:';
+
+    const handleConfirm = async () => {
+        if (!selectedRoomId) return;
+
+        const selectedRoom = spaces.find((r) => r.id === selectedRoomId);
+        if (!selectedRoom) return;
+
+        try {
+            if (mode === 'swap') {
+                if (!selectedRoom.currentCustomerId) {
+                    setMessage('לא ניתן להחליף – החלל הנבחר אינו תפוס בפועל.');
+                    setMessageType('error');
+                    return;
+                }
+
+                await updateWorkspace({
+                    ...selectedRoom,
+                    status: SpaceStatus.OCCUPIED,
+                }, selectedRoom.id!);
+
+                setMessage(`ההחלפה בוצעה בהצלחה עם החדר: ${selectedRoom.name || selectedRoom.id}`);
+                setMessageType('success');
+            } else if (mode === 'move') {
+                const currentRoom = spaces.find((s) => s.status === SpaceStatus.OCCUPIED && s.currentCustomerId);
+                if (!currentRoom) {
+                    setMessage('לא נמצא חדר נוכחי להעברה.');
+                    setMessageType('error');
+                    return;
+                }
+
+                await updateWorkspace({
+                    ...currentRoom,
+                    currentCustomerId: '',
+                    currentCustomerName: '',
+                    status: SpaceStatus.AVAILABLE,
+                }, currentRoom.id!);
+
+                await updateWorkspace({
+                    ...selectedRoom,
+                    status: SpaceStatus.OCCUPIED,
+                }, selectedRoom.id!);
+
+                setMessage(`העברת הלקוח בוצעה לחדר: ${selectedRoom.name || selectedRoom.id}`);
+                setMessageType('success');
+            }
+        } catch (error) {
+            setMessage('אירעה שגיאה בעת ביצוע הפעולה.');
+            setMessageType('error');
+        }
+    };
+
+    const handleCancel = () => {
+        setStep('question');
+        setMode(null);
+        setSelectedRoomId('');
+        setMessage(null);
+        setMessageType(null);
+    };
+
+    const handleSelectMode = (selectedMode: 'swap' | 'move') => {
+        setMode(selectedMode);
+        setStep('selectRoom');
+        setSelectedRoomId('');
+        setMessage(null);
+        setMessageType(null);
+    };
+    const location = useLocation();
+    const { space, room, displayDate } = location.state || {};
+
+    return (
+        <div className="p-4 rounded-md border border-gray-300 bg-white max-w-xl mx-auto">
+            {message && (
+                <div className={`p-2 mb-4 rounded text-sm ${messageType === 'success' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                    {message}
+                </div>
+            )}
+
+            {step === 'question' && (
+                <>
+                    <p className="text-lg font-semibold mb-4">
+                        החלל תפוס, אי אפשר להקצות אותו ללקוח נוסף.
+                        <br />
+                        האם אתה רוצה להעביר את הלקוח לחלל חדש?
+                    </p>
+                    <div className="button-group">
+                        <Button onClick={() => setStep('options')}>כן</Button>
+                        <Button variant="secondary" onClick={handleCancel}>לא</Button>
+                    </div>
+
+                </>
+
+            )}
+
+            {step === 'options' && (
+                <>
+                    <p className="text-md font-semibold mb-2">בחר פעולה:</p>
+                    <div className="button-group">
+                        <Button onClick={() => handleSelectMode('swap')}>החלף עם לקוח אחר</Button>
+                        <Button onClick={() => handleSelectMode('move')}>הקצה חלל חדש פנוי</Button>
+                    </div>
+                    <Button variant="secondary" onClick={handleCancel}>ביטול</Button>
+
+                </>
+            )}
+
+            {step === 'selectRoom' && (
+                <>
+                    <p className="text-md font-semibold mb-2">{titleText}</p>
+
+                    {mode === 'move' && (
+                        <div className="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label className="block text-sm font-medium">מתאריך:</label>
+                                <input
+                                    type="date"
+                                    value={fromDate}
+                                    onChange={(e) => setFromDate(e.target.value)}
+                                    className="w-full p-2 border border-gray-300 rounded"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium">עד תאריך:</label>
+                                <input
+                                    type="date"
+                                    value={toDate}
+                                    onChange={(e) => setToDate(e.target.value)}
+                                    className="w-full p-2 border border-gray-300 rounded"
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    <select
+                        value={selectedRoomId}
+                        onChange={(e) => setSelectedRoomId(e.target.value)}
+                        className="w-full p-2 border border-gray-300 rounded mb-4"
+                    >
+                        <option value="">בחר חלל</option>
+                        {filteredSpaces.map((space) => (
+                            <option key={space.id} value={space.id}>
+                                {space.name || `חלל ${space.id}`}
+                            </option>
+                        ))}
+                    </select>
+                    <div className="button-group">
+                        <Button variant="secondary" onClick={handleCancel}>ביטול</Button>
+                        <Button disabled={!selectedRoomId} onClick={handleConfirm}>אישור</Button>
+                    </div>
+
+                </>
+            )}
+        </div>
+    );
+};
